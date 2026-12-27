@@ -108,3 +108,11 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+st.caption("Loading Urban Pulse data...")
+try:
+    df, view_df = load_data()
+except Exception as exc:
+    st.error(f'Data load failed: {exc}')
+    st.exception(exc)
+    st.stop()
+
