@@ -50,22 +50,59 @@ st.markdown(
     unsafe_allow_html=True,
 )
 def get_connection():
-    host = os.getenv("MYSQL_HOST", "localhost")
-    port = int(os.getenv("MYSQL_PORT", "3306"))
-    user = os.getenv("MYSQL_USER", "root")
-    password = os.getenv("MYSQL_PASSWORD", "")
-    database = os.getenv("MYSQL_DB", "urban_pulse_db")
-    try:
-        from sqlalchemy import create_engine
-        encoded_pw = quote_plus(password)
-        engine = create_engine(f"mysql+mysqlconnector://{user}:{encoded_pw}@{host}:{port}/{database}")
-        return engine, True
-    except Exception:
-        import mysql.connector
-        conn = mysql.connector.connect(
-            host=host, port=port, user=user, password=password, database=database
+    host = os.getenv("MYSQL_HOST")
+    if not host:
+        return None, False
+    import mysql.connector
+    conn = mysql.connector.connect(
+        host=host,
+        port=int(os.getenv("MYSQL_PORT", "3306")),
+        user=os.getenv("MYSQL_USER", "root"),
+        password=os.getenv("MYSQL_PASSWORD", ""),
+        database=os.getenv("MYSQL_DB", "urban_pulse_db"),
+    )
+    return conn, False
+@st.cache_data(ttl=300)
+def load_data():
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    gz_path = os.path.join(base_dir, "nyc_311_cleaned.csv.gz")
+    csv_path = os.path.join(base_dir, "nyc_311_cleaned.csv")
+    conn, _ = get_connection()
+    if conn is None:
+        data_path = gz_path if os.path.exists(gz_path) else csv_path
+        if not os.path.exists(data_path):
+            raise FileNotFoundError("Missing nyc_311_cleaned.csv.gz in repo root.")
+        df = pd.read_csv(data_path)
+        if "is_closed" not in df.columns and "status" in df.columns:
+            df["is_closed"] = df["status"].astype(str).str.lower().isin(["closed", "resolved"]).astype(int)
+        df["is_closed"] = pd.to_numeric(df.get("is_closed", 0), errors="coerce").fillna(0)
+        view_df = (
+            df.groupby("agency", dropna=False)
+            .agg(
+                total_requests=("unique_key", "count"),
+                closure_pct=("is_closed", lambda s: round(s.mean() * 100, 2)),
+            )
+            .reset_index()
+            .sort_values("total_requests", ascending=False)
         )
-        return conn, False
+    else:
+        query = "SELECT * FROM service_requests"
+        view_query = "SELECT * FROM vw_agency_performance ORDER BY total_requests DESC"
+        try:
+            df = pd.read_sql(query, conn)
+            view_df = pd.read_sql(view_query, conn)
+        finally:
+            conn.close()
+    if "created_date" in df.columns:
+        df["created_date"] = pd.to_datetime(df["created_date"], errors="coerce")
+    for col in ["latitude", "longitude", "resolution_hours", "is_closed"]:
+        if col in df.columns:
+            df[col] = pd.to_numeric(df[col], errors="coerce")
+    if "is_closed" in df.columns:
+        df["is_closed"] = df["is_closed"].fillna(0)
+    return df, view_df
+
+
 @st.cache_data(ttl=300)
 def load_data():
     conn, is_engine = get_connection()
