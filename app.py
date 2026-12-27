@@ -12,6 +12,14 @@ st.set_page_config(
 st.markdown(
     """
     <style>
+
+    header[data-testid="stHeader"],
+    [data-testid="stToolbar"],
+    #MainMenu {
+        display: none !important;
+        visibility: hidden !important;
+    }
+
         .stApp {
             background-color: #090d16;
             color: #e5e7eb;
@@ -21,7 +29,7 @@ st.markdown(
             border-right: 1px solid #1e293b;
         }
         .block-container {
-            padding-top: 2.4rem;
+            padding-top: 0.75rem;
             padding-bottom: 2.2rem;
         }
         .brand-wrap {
@@ -238,7 +246,7 @@ median_res = float(res.median()) if len(res) else 0.0
 mean_res = float(res.mean()) if len(res) else 0.0
 over_72_cnt = int((res > 72).sum()) if len(res) else 0
 over_72_pct = (over_72_cnt / len(res) * 100) if len(res) else 0.0
-hdr_left, hdr_right = st.columns([6, 2])
+hdr_left, hdr_right = st.columns([7, 2])
 with hdr_right:
     st.markdown(
         f'<div class="corner-card"><div class="corner-title">Live Scope</div>'
