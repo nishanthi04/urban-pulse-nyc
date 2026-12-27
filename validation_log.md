@@ -1,0 +1,13 @@
+﻿# Urban Pulse NYC 311 — Validation Log
+- **Row-Count & Dataset Integrity:** Confirmed 100,000 cleaned rows in `urban_pulse_db.service_requests` (verified via Streamlit dashboard load with empty default filters).
+- **SQL View Verification:** Executed `CREATE OR REPLACE VIEW vw_agency_performance` and `SELECT * FROM vw_agency_performance ORDER BY total_requests DESC LIMIT 10`; returned 10 agency rows with 0 errors (NYPD: 42,146; HPD: 30,352; DSNY: 6,500).
+- **KPI Reconciliation (All 100,000 Rows):**
+  - Total Requests: 100,000
+  - Closure Rate: 69.21%
+  - Avg Resolution: 19.08 hrs
+  - Median Resolution: 2.79 hrs
+  - IQR Outliers (>54.96h): 9,528
+- **Filter Behavior Check:** Confirmed multiselect filters for Borough and Agency start empty by default (no tag clutter) while preserving full-dataset queries until narrowed.
+- **Known Non-Blocking Warnings:**
+  - `pandas.read_sql` warns about raw DBAPI connections vs. SQLAlchemy engines.
+  - Streamlit 1.69.0 flags `use_container_width=True` for future deprecation in favor of `width="stretch"`.
