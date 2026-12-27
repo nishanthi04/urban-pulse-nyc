@@ -43,7 +43,7 @@ def _build_agency_view(df):
         .reset_index()
         .sort_values("total_requests", ascending=False)
     )
-@st.cache_data(ttl=300)
+@st.cache_data(ttl=300, show_spinner="Loading NYC 311 dataset...")
 def load_data():
     base_dir = os.path.dirname(os.path.abspath(__file__))
     gz_path = os.path.join(base_dir, "nyc_311_cleaned.csv.gz")
@@ -53,7 +53,22 @@ def load_data():
         data_path = gz_path if os.path.exists(gz_path) else csv_path
         if not os.path.exists(data_path):
             raise FileNotFoundError("Missing nyc_311_cleaned.csv.gz in repository root.")
-        df = pd.read_csv(data_path, low_memory=False)
+        use_cols = [
+            "unique_key", "created_date", "closed_date", "agency", "agency_name",
+            "complaint_type", "descriptor", "borough", "status", "is_closed",
+            "resolution_hours", "invalid_date_flag", "created_year", "created_month",
+            "created_weekday", "created_hour", "latitude", "longitude",
+            "open_data_channel_type", "incident_zip",
+        ]
+        read_kwargs = {"compression": "gzip"} if data_path.endswith(".gz") else {}
+        header = pd.read_csv(data_path, nrows=0, **read_kwargs).columns.tolist()
+        existing_cols = [c for c in use_cols if c in header]
+        df = pd.read_csv(
+            data_path,
+            usecols=existing_cols if existing_cols else None,
+            low_memory=False,
+            **read_kwargs,
+        )
         view_df = _build_agency_view(df)
     else:
         try:
@@ -70,8 +85,6 @@ def load_data():
     if "is_closed" in df.columns:
         df["is_closed"] = df["is_closed"].fillna(0)
     return df, view_df
-
-
 st.set_page_config(
     page_title="Urban Pulse — NYC 311 Intelligence",
     page_icon="🏙️",
