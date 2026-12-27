@@ -128,3 +128,87 @@ except Exception as exc:
     st.error(f'Data load failed: {exc}')
     st.exception(exc)
     st.stop()
+# --- Restored Full UI (25,000 records in df, 13-agency summary in view_df) ---
+st.markdown(
+    """
+    <div class="section-title">Urban Pulse — NYC 311 Intelligence</div>
+    <div class="status-dot">● Dataset loaded (25,000 records) & agency view ready</div>
+    """,
+    unsafe_allow_html=True,
+)
+work_df = df.copy()
+with st.sidebar:
+    st.header("Filters")
+    for col in ["agency", "complaint_type", "status"]:
+        if col in work_df.columns:
+            opts = sorted(work_df[col].dropna().astype(str).unique().tolist())
+            if opts:
+                selected = st.multiselect(col.replace("_", " ").title(), options=opts, default=[])
+                if selected:
+                    work_df = work_df[work_df[col].astype(str).isin(selected)]
+total_rows = len(work_df)
+col_count = len(work_df.columns)
+unique_agencies = int(work_df["agency"].nunique()) if "agency" in work_df.columns and total_rows else 0
+missing_cells = int(work_df.isna().sum().sum()) if total_rows else 0
+dup_rows = int(work_df.duplicated().sum()) if total_rows else 0
+k1, k2, k3, k4, k5 = st.columns(5)
+k1.metric("Filtered Records", f"{total_rows:,}")
+k2.metric("Columns", f"{col_count}")
+k3.metric("Unique Agencies", f"{unique_agencies:,}")
+k4.metric("Missing Cells", f"{missing_cells:,}")
+k5.metric("Duplicate Rows", f"{dup_rows:,}")
+if work_df.empty:
+    st.warning("No records match the active filters. Clear a filter selection to restore data.")
+    st.stop()
+try:
+    import plotly.express as px
+    if "complaint_type" in work_df.columns:
+        top_counts = (
+            work_df["complaint_type"]
+            .fillna("Unknown")
+            .astype(str)
+            .value_counts()
+            .head(10)
+            .reset_index()
+        )
+        top_counts.columns = ["complaint_type", "count"]
+        fig = px.bar(
+            top_counts,
+            x="count",
+            y="complaint_type",
+            orientation="h",
+            title="Top 10 Complaint Types",
+        )
+        fig.update_layout(yaxis={"categoryorder": "total ascending"}, height=420)
+        st.plotly_chart(fig, width="stretch")
+except Exception as chart_exc:
+    st.warning(f"Chart skipped: {chart_exc}")
+lat_col = next((c for c in work_df.columns if c.lower() in {"latitude", "lat"}), None)
+lon_col = next((c for c in work_df.columns if c.lower() in {"longitude", "lon", "lng"}), None)
+if lat_col and lon_col:
+    try:
+        import pydeck as pdk
+        map_df = work_df[[lat_col, lon_col]].dropna().copy()
+        map_df[lat_col] = map_df[lat_col].astype(float)
+        map_df[lon_col] = map_df[lon_col].astype(float)
+        map_df = map_df.head(5000)
+        if not map_df.empty:
+            layer = pdk.Layer(
+                "ScatterplotLayer",
+                data=map_df,
+                get_position=[lon_col, lat_col],
+                get_radius=80,
+                pickable=False,
+            )
+            view_state = pdk.ViewState(
+                latitude=float(map_df[lat_col].mean()),
+                longitude=float(map_df[lon_col].mean()),
+                zoom=10,
+            )
+            st.pydeck_chart(pdk.Deck(layers=[layer], initial_view_state=view_state), width="stretch")
+    except Exception as map_exc:
+        st.warning(f"Map skipped: {map_exc}")
+st.markdown('<div class="section-title">Agency Summary (view_df)</div>', unsafe_allow_html=True)
+st.dataframe(view_df, width="stretch")
+st.markdown('<div class="section-title">Sample Records (df)</div>', unsafe_allow_html=True)
+st.dataframe(work_df.head(100), width="stretch")
