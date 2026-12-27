@@ -46,7 +46,8 @@ def _build_agency_view(df):
 @st.cache_data(ttl=300, show_spinner="Loading NYC 311 dataset...")
 def load_data():
     base_dir = os.path.dirname(os.path.abspath(__file__))
-    gz_path = os.path.join(base_dir, "nyc_311_cleaned.csv.gz")
+    cloud_path = os.path.join(base_dir, "nyc_311_cloud.csv.gz")
+        gz_path = cloud_path if os.path.exists(cloud_path) else os.path.join(base_dir, "nyc_311_cleaned.csv.gz")
     csv_path = os.path.join(base_dir, "nyc_311_cleaned.csv")
     conn, _ = get_connection()
     if conn is None:
@@ -121,7 +122,6 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
-st.caption("Loading Urban Pulse data...")
 try:
     df, view_df = load_data()
 except Exception as exc:
