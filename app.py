@@ -53,6 +53,44 @@ st.markdown(
             color: #94a3b8;
             letter-spacing: 0.05em;
         }
+
+    .scope-row {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+    .scope-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(16, 25, 43, 0.92);
+        border: 1px solid #243554;
+        border-radius: 999px;
+        padding: 5px 12px;
+        font-size: 0.76rem;
+        color: #cbd5e1;
+        white-space: nowrap;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+    }
+    .scope-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #22d3ee;
+        box-shadow: 0 0 8px #22d3ee;
+        flex-shrink: 0;
+    }
+    .scope-label {
+        color: #38bdf8;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        font-size: 0.69rem;
+    }
+    .scope-sep { color: #475569; }
+    .scope-val { color: #f1f5f9; font-weight: 600; }
+
         .kpi-card {
             background: linear-gradient(180deg, #11192b 0%, #0e1524 100%);
             border: 1px solid #1f2d46;
@@ -232,6 +270,18 @@ with hdr_right:
         f'<div class="corner-meta">{n_rows:,} rows · {data_source}</div></div>',
         unsafe_allow_html=True,
     )
+st.markdown(
+    f'<div class="scope-row"><div class="scope-pill">'
+    f'<span class="scope-dot"></span>'
+    f'<span class="scope-label">Live Scope</span>'
+    f'<span class="scope-sep">?</span>'
+    f'<span class="scope-val">{n_rows:,} rows</span>'
+    f'<span class="scope-sep">?</span>'
+    f'<span>{data_source}</span>'
+    f'</div></div>',
+    unsafe_allow_html=True,
+)
+
 if page == "Executive Dashboard":
     k1, k2, k3, k4, k5 = st.columns(5)
     cards = [
