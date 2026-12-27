@@ -263,20 +263,13 @@ median_res = float(res.median()) if len(res) else 0.0
 mean_res = float(res.mean()) if len(res) else 0.0
 over_72_cnt = int((res > 72).sum()) if len(res) else 0
 over_72_pct = (over_72_cnt / len(res) * 100) if len(res) else 0.0
-hdr_left, hdr_right = st.columns([7, 2])
-with hdr_right:
-    st.markdown(
-        f'<div class="corner-card"><div class="corner-title">Live Scope</div>'
-        f'<div class="corner-meta">{n_rows:,} rows · {data_source}</div></div>',
-        unsafe_allow_html=True,
-    )
 st.markdown(
     f'<div class="scope-row"><div class="scope-pill">'
     f'<span class="scope-dot"></span>'
     f'<span class="scope-label">Live Scope</span>'
-    f'<span class="scope-sep">?</span>'
+    f'<span class="scope-sep">&bull;</span>'
     f'<span class="scope-val">{n_rows:,} rows</span>'
-    f'<span class="scope-sep">?</span>'
+    f'<span class="scope-sep">&bull;</span>'
     f'<span>{data_source}</span>'
     f'</div></div>',
     unsafe_allow_html=True,
