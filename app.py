@@ -315,10 +315,11 @@ if page == "Executive Dashboard":
             st.plotly_chart(fig_h, use_container_width=True)
         st.markdown('</div>', unsafe_allow_html=True)
 elif page == "15 Analyst Investigations":
-    st.subheader("15 Analyst Investigations — Agency Performance Summary")
+    st.markdown("## 15 Analyst Investigations — Agency Performance Summary")
     agency_disp = view_df.copy()
     if "closure_rate" in agency_disp.columns:
         agency_disp["closure_rate_pct"] = (agency_disp["closure_rate"] * 100).round(2)
+    st.markdown('<div class="panel-card">', unsafe_allow_html=True)
     st.dataframe(
         agency_disp,
         use_container_width=True,
@@ -330,6 +331,7 @@ elif page == "15 Analyst Investigations":
             "closure_rate_pct": st.column_config.NumberColumn("Closure Rate (%)", format="%.2f%%"),
         },
     )
+    st.markdown('</div>', unsafe_allow_html=True)
     if "borough" in work_df.columns and "resolution_hours" in work_df.columns:
         b_res = (
             work_df.groupby("borough", dropna=False)["resolution_hours"]
@@ -338,18 +340,21 @@ elif page == "15 Analyst Investigations":
         )
         b_res["median"] = b_res["median"].round(2)
         b_res["mean"] = b_res["mean"].round(2)
-        st.subheader("Resolution Hours by Borough")
+        st.markdown('<div class="panel-card"><div class="panel-title">Resolution Hours by Borough</div>', unsafe_allow_html=True)
         st.dataframe(b_res, use_container_width=True, hide_index=True)
+        st.markdown('</div>', unsafe_allow_html=True)
 elif page == "Geographic Heatmaps":
-    st.subheader("Geographic Heatmaps")
+    st.markdown("## Geographic Heatmaps")
     if {"latitude", "longitude"}.issubset(work_df.columns):
         geo = work_df.dropna(subset=["latitude", "longitude"])
         st.caption(f"Showing {len(geo):,} geocoded records from {n_rows:,} filtered rows.")
-        st.map(geo[["latitude", "longitude"]], use_container_width=True)
+        st.markdown('<div class="panel-card">', unsafe_allow_html=True)
+        st.map(geo[["latitude", "longitude"]])
+        st.markdown('</div>', unsafe_allow_html=True)
     else:
         st.info("Latitude/longitude columns are not available in this dataset.")
 else:
-    st.subheader("Data Quality & Dictionary")
+    st.markdown("## Data Quality & Dictionary")
     missing_total = int(df.isna().sum().sum())
     q1, q2, q3 = st.columns(3)
     q_cards = [
