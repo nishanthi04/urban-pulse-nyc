@@ -1,5 +1,4 @@
 ﻿import os
-import numpy as np
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
@@ -26,6 +25,7 @@ st.markdown(
             border: 1px solid #1f2937;
             border-radius: 10px;
             padding: 14px 16px;
+            height: 100%;
         }
         .kpi-label { font-size: 0.78rem; color: #94a3b8; font-weight: 600; }
         .kpi-val { font-size: 1.75rem; font-weight: 800; margin: 4px 0; }
@@ -157,8 +157,12 @@ if page == "Executive Dashboard":
                 x=top_c.values, y=top_c.index, orientation="h", text=top_c.values,
                 labels={"x": "Requests", "y": "Complaint Type"}, template="plotly_dark",
             )
-            fig_c.update_traces(texttemplate="%{text:,}", textposition="outside")
-            fig_c.update_layout(height=360, margin=dict(l=10, r=40, t=20, b=20))
+            fig_c.update_traces(texttemplate="%{text:,}", textposition="outside", cliponaxis=False)
+            fig_c.update_layout(
+                height=370,
+                xaxis=dict(range=[0, float(top_c.max()) * 1.18]),
+                margin=dict(l=10, r=60, t=20, b=35),
+            )
             st.plotly_chart(fig_c, use_container_width=True)
     with c_right:
         st.subheader("Agency Workload & Request Volume")
@@ -168,8 +172,12 @@ if page == "Executive Dashboard":
                 x=top_a.index, y=top_a.values, text=top_a.values,
                 labels={"x": "Agency", "y": "Requests"}, template="plotly_dark",
             )
-            fig_a.update_traces(texttemplate="%{text:,}", textposition="outside")
-            fig_a.update_layout(height=360, margin=dict(l=10, r=20, t=20, b=20))
+            fig_a.update_traces(texttemplate="%{text:,}", textposition="outside", cliponaxis=False)
+            fig_a.update_layout(
+                height=370,
+                yaxis=dict(range=[0, float(top_a.max()) * 1.18]),
+                margin=dict(l=10, r=25, t=20, b=45),
+            )
             st.plotly_chart(fig_a, use_container_width=True)
     t_left, t_right = st.columns(2)
     with t_left:
@@ -192,22 +200,51 @@ if page == "Executive Dashboard":
             st.plotly_chart(fig_h, use_container_width=True)
 elif page == "15 Analyst Investigations":
     st.subheader("15 Analyst Investigations — Agency Performance Summary")
-    st.dataframe(view_df, use_container_width=True, hide_index=True)
+    agency_disp = view_df.copy()
+    if "closure_rate" in agency_disp.columns:
+        agency_disp["closure_rate_pct"] = (agency_disp["closure_rate"] * 100).round(2)
+    st.dataframe(
+        agency_disp,
+        use_container_width=True,
+        hide_index=True,
+        column_config={
+            "total_requests": st.column_config.NumberColumn("Total Requests", format="%d"),
+            "closure_rate": st.column_config.NumberColumn("Closure Rate (Ratio)", format="%.4f"),
+            "closure_rate_pct": st.column_config.NumberColumn("Closure Rate (%)", format="%.2f%%"),
+        },
+    )
     if "borough" in work_df.columns and "resolution_hours" in work_df.columns:
-        b_res = work_df.groupby("borough", dropna=False)["resolution_hours"].agg(["count", "median", "mean"]).reset_index()
+        b_res = (
+            work_df.groupby("borough", dropna=False)["resolution_hours"]
+            .agg(count="count", median="median", mean="mean")
+            .reset_index()
+        )
+        b_res["median"] = b_res["median"].round(2)
+        b_res["mean"] = b_res["mean"].round(2)
         st.subheader("Resolution Hours by Borough")
         st.dataframe(b_res, use_container_width=True, hide_index=True)
 elif page == "Geographic Heatmaps":
-    st.subheader("Geographic Heatmaps (Capped at 25,000 Points for Smooth Rendering)")
+    st.subheader("Geographic Heatmaps — Full Filtered Coordinates")
     if {"latitude", "longitude"}.issubset(work_df.columns):
-        geo = work_df.dropna(subset=["latitude", "longitude"]).head(25000)
+        geo = work_df.dropna(subset=["latitude", "longitude"])
+        st.caption(f"Rendering {len(geo):,} geocoded records from {n_rows:,} filtered rows.")
         st.map(geo[["latitude", "longitude"]])
     else:
         st.info("Latitude/longitude columns are not available in this dataset.")
 else:
     st.subheader("Data Quality & Dictionary")
+    missing_total = int(df.isna().sum().sum())
     q1, q2, q3 = st.columns(3)
-    q1.metric("Loaded Rows", f"{total_loaded:,}")
-    q2.metric("Columns", f"{df.shape[1]}")
-    q3.metric("Missing Cells", f"{int(df.isna().sum().sum()):,}")
+    q_cards = [
+        (q1, "Loaded Rows", f"{total_loaded:,}", "Full dataset in memory", "#f8fafc"),
+        (q2, "Columns", f"{df.shape[1]}", "Cleaned 311 schema", "#38bdf8"),
+        (q3, "Missing Cells", f"{missing_total:,}", "Across all loaded columns", "#f59e0b"),
+    ]
+    for col, label, val, sub, color in q_cards:
+        col.markdown(
+            f'<div class="kpi-card"><div class="kpi-label">{label}</div>'
+            f'<div class="kpi-val" style="color:{color};">{val}</div>'
+            f'<div class="kpi-sub">{sub}</div></div>',
+            unsafe_allow_html=True,
+        )
     st.dataframe(work_df.head(200), use_container_width=True)
