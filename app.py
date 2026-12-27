@@ -47,7 +47,7 @@ def _build_agency_view(df):
 def load_data():
     base_dir = os.path.dirname(os.path.abspath(__file__))
     cloud_path = os.path.join(base_dir, "nyc_311_cloud.csv.gz")
-        gz_path = cloud_path if os.path.exists(cloud_path) else os.path.join(base_dir, "nyc_311_cleaned.csv.gz")
+    gz_path = cloud_path if os.path.exists(cloud_path) else os.path.join(base_dir, "nyc_311_cleaned.csv.gz")
     csv_path = os.path.join(base_dir, "nyc_311_cleaned.csv")
     conn, _ = get_connection()
     if conn is None:
