@@ -29,7 +29,7 @@ st.markdown(
             border-right: 1px solid #1e293b;
         }
         .block-container {
-            padding-top: 0.75rem;
+            padding-top: 1.25rem;
             padding-bottom: 2.2rem;
         }
         .brand-wrap {
@@ -52,27 +52,6 @@ st.markdown(
             font-size: 0.76rem;
             color: #94a3b8;
             letter-spacing: 0.05em;
-        }
-        .corner-card {
-            background: #10192b;
-            border: 1px solid #243554;
-            border-radius: 10px;
-            padding: 8px 12px;
-            text-align: right;
-            line-height: 1.25;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
-        }
-        .corner-title {
-            font-size: 0.7rem;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            color: #38bdf8;
-            font-weight: 700;
-        }
-        .corner-meta {
-            font-size: 0.78rem;
-            color: #e2e8f0;
-            font-weight: 600;
         }
         .kpi-card {
             background: linear-gradient(180deg, #11192b 0%, #0e1524 100%);
