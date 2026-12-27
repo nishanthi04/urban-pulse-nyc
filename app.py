@@ -21,7 +21,7 @@ st.markdown(
             border-right: 1px solid #1e293b;
         }
         .block-container {
-            padding-top: 2.6rem;
+            padding-top: 2.4rem;
             padding-bottom: 2.2rem;
         }
         .brand-wrap {
@@ -29,21 +29,42 @@ st.markdown(
             flex-direction: column;
             align-items: center;
             text-align: center;
-            padding: 4px 0 14px 0;
+            padding: 6px 0 14px 0;
             border-bottom: 1px solid #1e293b;
             margin-bottom: 14px;
         }
         .brand-title {
             font-size: 1.35rem;
             font-weight: 800;
-            letter-spacing: 0.14em;
+            letter-spacing: 0.16em;
             color: #f8fafc;
-            margin-top: 6px;
+            margin-top: 4px;
         }
         .brand-sub {
-            font-size: 0.78rem;
+            font-size: 0.76rem;
             color: #94a3b8;
-            letter-spacing: 0.04em;
+            letter-spacing: 0.05em;
+        }
+        .corner-card {
+            background: #10192b;
+            border: 1px solid #243554;
+            border-radius: 10px;
+            padding: 8px 12px;
+            text-align: right;
+            line-height: 1.25;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+        }
+        .corner-title {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #38bdf8;
+            font-weight: 700;
+        }
+        .corner-meta {
+            font-size: 0.78rem;
+            color: #e2e8f0;
+            font-weight: 600;
         }
         .kpi-card {
             background: linear-gradient(180deg, #11192b 0%, #0e1524 100%);
@@ -93,12 +114,29 @@ PALETTE = [
     "#ec4899", "#06b6d4", "#a855f7", "#14b8a6", "#eab308",
 ]
 LOGO_SVG = """
-<svg width="150" height="44" viewBox="0 0 220 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <path d="M8 54H28V30H38V18H50V38H60V12H74V26H86V16H100V42H112V22H126V34H140V20H154V40H168V28H184V46H212"
-        stroke="#22d3ee" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="74" cy="12" r="3.5" fill="#38bdf8"/>
-  <circle cx="140" cy="20" r="3.5" fill="#10b981"/>
-  <line x1="8" y1="58" x2="212" y2="58" stroke="#1e3a5f" stroke-width="2"/>
+<svg width="184" height="62" viewBox="0 0 240 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="upGrad" x1="0" y1="0" x2="240" y2="80" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="55%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+    <linearGradient id="skyFill" x1="120" y1="12" x2="120" y2="70" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0.0"/>
+    </linearGradient>
+  </defs>
+  <path d="M14 66V44H28V32H40V50H52V22H66V38H78V16H94V44H106V26H122V12H132V26H146V36H160V20H174V42H188V30H204V48H226V66H14Z"
+        fill="url(#skyFill)"/>
+  <path d="M14 66V44H28V32H40V50H52V22H66V38H78V16H94V44H106V26H122V12H132V26H146V36H160V20H174V42H188V30H204V48H226"
+        stroke="url(#upGrad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M36 56H74L84 43L96 61L108 35L120 54H204"
+        stroke="#67e8f9" stroke-width="1.6" stroke-opacity="0.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="127" y1="12" x2="127" y2="4" stroke="#22d3ee" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="127" cy="4" r="2.5" fill="#10b981"/>
+  <circle cx="78" cy="16" r="3" fill="#38bdf8"/>
+  <circle cx="160" cy="20" r="3" fill="#10b981"/>
+  <line x1="10" y1="70" x2="230" y2="70" stroke="#1e3a5f" stroke-width="2"/>
 </svg>
 """
 def _build_agency_view(df: pd.DataFrame) -> pd.DataFrame:
@@ -149,8 +187,9 @@ def load_data():
     if "created_hour" not in df.columns and "created_date" in df.columns:
         df["created_hour"] = df["created_date"].dt.hour
     view_df = _build_agency_view(df)
-    return df, view_df
-df, view_df = load_data()
+    source_name = os.path.basename(data_path)
+    return df, view_df, source_name
+df, view_df, data_source = load_data()
 total_loaded = len(df)
 with st.sidebar:
     st.markdown(
@@ -199,6 +238,13 @@ median_res = float(res.median()) if len(res) else 0.0
 mean_res = float(res.mean()) if len(res) else 0.0
 over_72_cnt = int((res > 72).sum()) if len(res) else 0
 over_72_pct = (over_72_cnt / len(res) * 100) if len(res) else 0.0
+hdr_left, hdr_right = st.columns([6, 2])
+with hdr_right:
+    st.markdown(
+        f'<div class="corner-card"><div class="corner-title">Live Scope</div>'
+        f'<div class="corner-meta">{n_rows:,} rows · {data_source}</div></div>',
+        unsafe_allow_html=True,
+    )
 if page == "Executive Dashboard":
     k1, k2, k3, k4, k5 = st.columns(5)
     cards = [
