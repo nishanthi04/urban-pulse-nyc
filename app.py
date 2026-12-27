@@ -46,8 +46,9 @@ def _build_agency_view(df):
 @st.cache_data(ttl=300, show_spinner="Loading NYC 311 dataset...")
 def load_data():
     base_dir = os.path.dirname(os.path.abspath(__file__))
+    cleaned_gz_path = os.path.join(base_dir, "nyc_311_cleaned.csv.gz")
     cloud_path = os.path.join(base_dir, "nyc_311_cloud.csv.gz")
-    gz_path = cloud_path if os.path.exists(cloud_path) else os.path.join(base_dir, "nyc_311_cleaned.csv.gz")
+    gz_path = cleaned_gz_path if os.path.exists(cleaned_gz_path) else cloud_path
     csv_path = os.path.join(base_dir, "nyc_311_cleaned.csv")
     conn, _ = get_connection()
     if conn is None:
