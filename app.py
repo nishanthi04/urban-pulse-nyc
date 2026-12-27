@@ -123,7 +123,9 @@ st.markdown(
     unsafe_allow_html=True,
 )
 try:
+    st.write("DIAG_STEP_1: calling load_data()")
     df, view_df = load_data()
+    st.write(f"DIAG_STEP_2: loaded {len(df)} rows")
 except Exception as exc:
     st.error(f'Data load failed: {exc}')
     st.exception(exc)
