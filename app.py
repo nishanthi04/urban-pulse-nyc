@@ -21,8 +21,8 @@ st.markdown(
             border-right: 1px solid #1e293b;
         }
         .block-container {
-            padding-top: 1.4rem;
-            padding-bottom: 2rem;
+            padding-top: 2.6rem;
+            padding-bottom: 2.2rem;
         }
         .brand-wrap {
             display: flex;
@@ -49,38 +49,28 @@ st.markdown(
             background: linear-gradient(180deg, #11192b 0%, #0e1524 100%);
             border: 1px solid #1f2d46;
             border-radius: 12px;
-            padding: 16px 18px;
-            height: 100%;
+            padding: 15px 16px;
+            min-height: 126px;
             box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
         }
         .kpi-label {
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             color: #94a3b8;
             font-weight: 600;
             margin-bottom: 6px;
+            line-height: 1.25;
         }
         .kpi-val {
-            font-size: 1.85rem;
+            font-size: 1.72rem;
             font-weight: 800;
             line-height: 1.15;
             margin-bottom: 6px;
+            white-space: nowrap;
         }
         .kpi-sub {
-            font-size: 0.76rem;
+            font-size: 0.74rem;
             color: #64748b;
-        }
-        .panel-card {
-            background: #0e1524;
-            border: 1px solid #1b263b;
-            border-radius: 12px;
-            padding: 14px 16px 6px 16px;
-            margin-top: 14px;
-        }
-        .panel-title {
-            font-size: 1.05rem;
-            font-weight: 700;
-            color: #f1f5f9;
-            margin-bottom: 8px;
+            line-height: 1.25;
         }
         .conn-dot {
             color: #10b981;
@@ -227,7 +217,7 @@ if page == "Executive Dashboard":
         )
     c_left, c_right = st.columns(2)
     with c_left:
-        st.markdown('<div class="panel-card"><div class="panel-title">Top 10 Complaint Categories by Request Volume</div>', unsafe_allow_html=True)
+        st.subheader("Top 10 Complaint Categories by Request Volume")
         if "complaint_type" in work_df.columns and n_rows:
             top_c = work_df["complaint_type"].value_counts().head(10).sort_values()
             colors_c = PALETTE[:len(top_c)][::-1]
@@ -244,17 +234,16 @@ if page == "Executive Dashboard":
             )
             fig_c.update_layout(
                 template="plotly_dark",
-                paper_bgcolor="rgba(0,0,0,0)",
-                plot_bgcolor="rgba(0,0,0,0)",
+                paper_bgcolor="#0e1524",
+                plot_bgcolor="#0e1524",
                 height=360,
                 xaxis=dict(range=[0, float(top_c.max()) * 1.2], title="Requests", gridcolor="#1e293b"),
                 yaxis=dict(title=None),
                 margin=dict(l=10, r=65, t=12, b=36),
             )
             st.plotly_chart(fig_c, use_container_width=True)
-        st.markdown('</div>', unsafe_allow_html=True)
     with c_right:
-        st.markdown('<div class="panel-card"><div class="panel-title">Agency Workload & Request Volume</div>', unsafe_allow_html=True)
+        st.subheader("Agency Workload & Request Volume")
         if "agency" in work_df.columns and n_rows:
             top_a = work_df["agency"].value_counts().head(6)
             colors_a = PALETTE[:len(top_a)]
@@ -270,34 +259,32 @@ if page == "Executive Dashboard":
             )
             fig_a.update_layout(
                 template="plotly_dark",
-                paper_bgcolor="rgba(0,0,0,0)",
-                plot_bgcolor="rgba(0,0,0,0)",
+                paper_bgcolor="#0e1524",
+                plot_bgcolor="#0e1524",
                 height=360,
                 yaxis=dict(range=[0, float(top_a.max()) * 1.18], title="Requests", gridcolor="#1e293b"),
                 xaxis=dict(title=None),
                 margin=dict(l=10, r=20, t=12, b=36),
             )
             st.plotly_chart(fig_a, use_container_width=True)
-        st.markdown('</div>', unsafe_allow_html=True)
     t_left, t_right = st.columns(2)
     with t_left:
-        st.markdown('<div class="panel-card"><div class="panel-title">Monthly Demand Trend</div>', unsafe_allow_html=True)
+        st.subheader("Monthly Demand Trend")
         if "created_month" in work_df.columns and n_rows:
             m_df = work_df["created_month"].dropna().astype(str).value_counts().sort_index()
             fig_m = px.line(x=m_df.index, y=m_df.values, markers=True, template="plotly_dark")
             fig_m.update_traces(line=dict(color="#22d3ee", width=2.5), marker=dict(size=6, color="#38bdf8"))
             fig_m.update_layout(
-                paper_bgcolor="rgba(0,0,0,0)",
-                plot_bgcolor="rgba(0,0,0,0)",
+                paper_bgcolor="#0e1524",
+                plot_bgcolor="#0e1524",
                 height=275,
                 xaxis=dict(title=None, gridcolor="#1e293b"),
                 yaxis=dict(title=None, gridcolor="#1e293b"),
                 margin=dict(l=10, r=20, t=12, b=24),
             )
             st.plotly_chart(fig_m, use_container_width=True)
-        st.markdown('</div>', unsafe_allow_html=True)
     with t_right:
-        st.markdown('<div class="panel-card"><div class="panel-title">Hourly & Weekly Demand Distribution</div>', unsafe_allow_html=True)
+        st.subheader("Hourly & Weekly Demand Distribution")
         if {"created_weekday", "created_hour"}.issubset(work_df.columns) and n_rows:
             days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
             piv = (
@@ -307,19 +294,17 @@ if page == "Executive Dashboard":
             fig_h = go.Figure(go.Heatmap(z=piv.values, x=piv.columns, y=piv.index, colorscale="RdBu_r"))
             fig_h.update_layout(
                 template="plotly_dark",
-                paper_bgcolor="rgba(0,0,0,0)",
-                plot_bgcolor="rgba(0,0,0,0)",
+                paper_bgcolor="#0e1524",
+                plot_bgcolor="#0e1524",
                 height=275,
                 margin=dict(l=10, r=20, t=12, b=24),
             )
             st.plotly_chart(fig_h, use_container_width=True)
-        st.markdown('</div>', unsafe_allow_html=True)
 elif page == "15 Analyst Investigations":
-    st.markdown("## 15 Analyst Investigations — Agency Performance Summary")
+    st.subheader("15 Analyst Investigations — Agency Performance Summary")
     agency_disp = view_df.copy()
     if "closure_rate" in agency_disp.columns:
         agency_disp["closure_rate_pct"] = (agency_disp["closure_rate"] * 100).round(2)
-    st.markdown('<div class="panel-card">', unsafe_allow_html=True)
     st.dataframe(
         agency_disp,
         use_container_width=True,
@@ -331,7 +316,6 @@ elif page == "15 Analyst Investigations":
             "closure_rate_pct": st.column_config.NumberColumn("Closure Rate (%)", format="%.2f%%"),
         },
     )
-    st.markdown('</div>', unsafe_allow_html=True)
     if "borough" in work_df.columns and "resolution_hours" in work_df.columns:
         b_res = (
             work_df.groupby("borough", dropna=False)["resolution_hours"]
@@ -340,21 +324,18 @@ elif page == "15 Analyst Investigations":
         )
         b_res["median"] = b_res["median"].round(2)
         b_res["mean"] = b_res["mean"].round(2)
-        st.markdown('<div class="panel-card"><div class="panel-title">Resolution Hours by Borough</div>', unsafe_allow_html=True)
+        st.subheader("Resolution Hours by Borough")
         st.dataframe(b_res, use_container_width=True, hide_index=True)
-        st.markdown('</div>', unsafe_allow_html=True)
 elif page == "Geographic Heatmaps":
-    st.markdown("## Geographic Heatmaps")
+    st.subheader("Geographic Heatmaps")
     if {"latitude", "longitude"}.issubset(work_df.columns):
         geo = work_df.dropna(subset=["latitude", "longitude"])
         st.caption(f"Showing {len(geo):,} geocoded records from {n_rows:,} filtered rows.")
-        st.markdown('<div class="panel-card">', unsafe_allow_html=True)
-        st.map(geo[["latitude", "longitude"]])
-        st.markdown('</div>', unsafe_allow_html=True)
+        st.map(geo[["latitude", "longitude"]], use_container_width=True)
     else:
         st.info("Latitude/longitude columns are not available in this dataset.")
 else:
-    st.markdown("## Data Quality & Dictionary")
+    st.subheader("Data Quality & Dictionary")
     missing_total = int(df.isna().sum().sum())
     q1, q2, q3 = st.columns(3)
     q_cards = [
